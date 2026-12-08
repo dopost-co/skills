@@ -23,7 +23,7 @@ Dopost is a social media management platform. Its REST API lets you publish and 
 
 ## Setup
 
-Use `DOPOST_API_KEY` from the environment or an existing `.env` / `.env.local` file without displaying it. If missing, ask the user to configure it locally. Create the key in dopost under **Settings → API keys** (https://dopost.co/dashboard/settings/api-keys), select the workspace and required permissions, and copy it when revealed. API and MCP access requires a Creator, Pro or Agency workspace.
+Use `DOPOST_API_KEY` from the environment or an existing `.env` / `.env.local` file without displaying it. If missing, ask the user to configure it locally. Create the key in dopost under **Settings → API keys** (https://dopost.co/dashboard/settings/api-keys), select the workspace and required permissions, and copy it when revealed. API and MCP access requires a Creator, Pro, Growth or Agency workspace.
 
 ```bash
 export DOPOST_API_KEY="dpk_live_..."
@@ -622,7 +622,7 @@ curl -X DELETE \
 
 ## Analytics
 
-All five endpoints below use `GET` and require `analytics:read` on the API key plus a Creator, Pro or Agency workspace. Existing keys do not gain new permissions automatically; create a key with the required scope when needed.
+All five endpoints below use `GET` and require `analytics:read` on the API key plus a Creator, Pro, Growth or Agency workspace. Existing keys do not gain new permissions automatically; create a key with the required scope when needed.
 
 | Endpoint | Use |
 |----------|-----|
@@ -711,3 +711,7 @@ metrics, not post metrics. `/api/v1/analytics/search-terms` returns monthly term
 with per-location values or privacy thresholds, using the existing analytics:read
 scope. Preserve null vs zero and thresholds; use nextCursor for pagination.
 See https://dopost.co/docs/api/google-business for examples and the full contract.
+
+## Automations and Bio page
+
+Use the companion `dopost-automations` skill for templates, platform capability checks and the group publication → account post → rule workflow. Use `dopost-bio-page` for profile, design, variants, analytics and publication. New API keys require the appropriate `automations:read`, `automations:write`, `bio:read` or `bio:write` scopes. The Bio URL is selected in the dashboard.
