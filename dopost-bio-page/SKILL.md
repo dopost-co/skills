@@ -1,17 +1,28 @@
 ---
 name: dopost-bio-page
-description: Manage a dopost link-in-bio page, its variants, profile, content blocks, design, gallery images, publication and aggregate analytics. Use after the workspace has claimed its public URL in the dashboard.
+description: Build and manage a dopost link-in-bio page end to end: set it up, pick the handle, edit bios (variants), profile, blocks, design, fonts, colours, wallpapers and images, preview it as a screenshot, publish it and read its analytics.
 ---
 
 # dopost Bio page
 
-Use MCP when connected. The REST alternative uses `https://dopost.co/api/v1/bio` and the `x-api-key` header. Reads need `bio:read`; owners and admins need `bio:write` for changes. API and MCP require a paid workspace with the feature enabled. Setting up or changing the public handle happens in the dashboard.
+Use MCP when connected. The REST alternative uses `https://dopost.co/api/v1/bio` and the `x-api-key` header. Reads need `bio:read`; owners and admins need `bio:write` for changes.
 
-1. **Read the page and catalog.** Use `list_bio_pages`, `get_bio_page` and `get_bio_catalog` (GET `/bio`, `/bio/{bioId}` and `/bio/catalog` under `/api/v1`). There is one public URL with one active variant. The workspace can have up to 20 variants, each with its own profile, content, and design.
-2. **Pick a working variant.** Create an inactive variant or duplicate a source variant with `from`. A new blank variant starts with the existing profile and socials. Reuse the same idempotency key on retries. Edit the inactive variant to prepare changes before changing what visitors see.
-3. **Distinguish profile, links, and design.** Profile fields include title, bio, avatar, and socials. Content blocks are buttons (`link` with a URL), headings (`heading`) or text (`text`). Use the ordered `links` array only when the user wants to change blocks. Include all blocks they want to retain and keep their IDs to preserve click history. The design catalog describes the available themes, fonts, wallpaper IDs and paths, icon styles, shapes, and image layouts. Image themes need a background URL. For a custom theme, supply fill, from/to colors, angle, and pattern.
-4. **Use supported images.** Import an existing workspace gallery image with `import_bio_image` and use its returned URL as `avatarUrl`, `backgroundUrl`, or a block's `imageUrl`. Do not pass image bytes through the management tool.
-5. **Apply the correct action.** `update_bio_content` patches a variant using its latest `updatedAt` revision. `update_bio_variant` renames or switches the active variant. `set_bio_publication` takes `activeBioId` and the active variant revision, and can publish or unpublish the URL. Before a live change, show the URL, active variant, and proposed changes and wait for approval. After a revision conflict, reread and reconcile with the latest values before trying again.
-6. **Read aggregate analytics.** Use `get_bio_analytics` for a date range by workspace or variant. Explain missing traffic as reported. Losing API access does not unpublish a Bio page. Hiding dopost branding requires Agency.
+A workspace has one public link, `bio.dopost.co/<handle>`, and up to 20 bios (variants). Only the active bio is visible. Each bio holds up to 50 blocks.
 
-REST examples under `/api/v1`: POST `/bio` with `{ "name": "Launch", "from": "<source-id>" }`; PATCH `/bio/{bioId}/content` with `{ "revision": "<updatedAt>", "content": { "title": "Launch" } }`. Omitting the blocks preserves them. PATCH `/bio/publication` with `{ "activeBioId": "<bio-id>", "revision": "<updatedAt>", "published": true }` only when publication is approved.
+1. **Read first.** Call `list_bio_pages`. If `page` is null, the workspace has no Bio page yet: agree on a handle, check it with `check_bio_handle`, then create it with `setup_bio_page` (unpublished unless the user asks to publish). Call `get_bio_catalog` for the exact themes, wallpapers, fonts and limits.
+2. **Ask what to keep.** Before changing the look, tell the user what is set now and ask what to keep, for example: "The page uses the Fraunces font and the Sunset theme. Keep the font?" Do not silently replace choices the user made.
+3. **Work safely on live pages.** If the page is published, prefer building changes in an inactive bio (`create_bio_variant`, blank or with `from`), preview it, and only switch with `update_bio_variant` (`active: true`) after the user approves.
+4. **Edit with `update_bio_content`.** It covers everything the editor offers:
+   - Profile: `title`, `bio`, `avatarUrl`.
+   - Blocks in `links`: `kind` (`link`, `heading`, `text`), `align` (`left`, `center`, `right`), `shape` (border rounding: `rounded` or `pill`), `imageUrl` with `imageStyle` (`thumb`, `wide` 16:9, `square` 1:1) and focal point `imageX`/`imageY`, `enabled`.
+   - Design: `theme`, `font`, `socialStyle`, `socials`.
+   - Backgrounds: a wallpaper `url` from the catalog or an uploaded image as `backgroundUrl` with `theme: "image"`, plus `backgroundBlur`, `backgroundDim`, `backgroundNoise`. Custom colours use `theme: "custom"` and `customTheme` (`fill` solid or gradient, `from`/`to` as `#rrggbb`, `angle`, `pattern`).
+   Send only the fields that change. `links` replaces the whole list: include every block to keep, with its `id`.
+5. **Images.** Use `import_bio_image` with a Media library image (`list_media`, or `upload_media` first where available). `kind` is `avatar`, `background` or `link`. Use the returned URL in the content.
+6. **Show the result.** After edits, call `preview_bio_page` (`mobile` by default, `desktop` on request) and show the image to the user. Do not describe a page you have not previewed.
+7. **Publication and handle.** `set_bio_publication` publishes or unpublishes, changes the handle (the old address stops working) or hides dopost branding on Agency. It needs the active bio's `id` and `updatedAt`. Show the URL and the change and wait for explicit approval.
+8. **Deleting.** `delete_bio_variant` is permanent. Name the bio and wait for approval. The last bio cannot be deleted.
+9. **Revisions.** Every edit takes `revision`, the latest `updatedAt`. On `REVISION_CONFLICT`, read again and reconcile before retrying. Reuse the same idempotency key when retrying `create_bio_variant`.
+10. **Analytics.** `get_bio_analytics` returns aggregate visits and clicks for the workspace or one bio, with `from` and `to` as `yyyy-mm-dd`.
+
+REST examples under `/api/v1`: GET `/bio/handle?handle=mybrand`; POST `/bio/setup` with `{ "handle": "mybrand", "title": "My brand" }`; PATCH `/bio/{bioId}/content` with `{ "revision": "<updatedAt>", "content": { "font": "fraunces" } }`; GET `/bio/{bioId}/preview?device=mobile`; PATCH `/bio/publication` with `{ "activeBioId": "<bio-id>", "revision": "<updatedAt>", "published": true }` only when publication is approved.
