@@ -14,7 +14,8 @@ A workspace has one public link, `bio.dopost.co/<handle>`, and up to 20 bios (va
 3. **Work safely on live pages.** If the page is published, prefer building changes in an inactive bio (`create_bio_variant`, blank or with `from`), preview it, and only switch with `update_bio_variant` (`active: true`) after the user approves.
 4. **Edit with `update_bio_content`.** It covers everything the editor offers:
    - Profile: `title`, `bio`, `avatarUrl`.
-   - Blocks in `links`: `kind` (`link`, `heading`, `text`), `align` (`left`, `center`, `right`), `shape` (border rounding: `rounded` or `pill`), `imageUrl` with `imageStyle` (`thumb`, `wide` 16:9, `square` 1:1) and focal point `imageX`/`imageY`, `enabled`.
+   - Blocks in `links`: `kind` (`link`, `youtube`, `heading`, `text`), `align` (`left`, `center`, `right`), `shape` (border rounding: `rounded` or `pill`), `imageUrl` with `imageStyle` (`thumb`, `wide` 16:9, `square` 1:1) and focal point `imageX`/`imageY`, `enabled`.
+   - Videos: a `youtube` block with a video `url` shows that video. With `https://www.youtube.com/channel/<channelId>` it always shows the latest one; `list_bio_pages` returns the connected channels in `youtubeChannels`. An empty `title` shows the video's own.
    - Design: `theme`, `font`, `socialStyle`, `socials`.
    - Backgrounds: a wallpaper `url` from the catalog or an uploaded image as `backgroundUrl` with `theme: "image"`, plus `backgroundBlur`, `backgroundDim`, `backgroundNoise`. Custom colours use `theme: "custom"` and `customTheme` (`fill` solid or gradient, `from`/`to` as `#rrggbb`, `angle`, `pattern`).
    Send only the fields that change. `links` replaces the whole list: include every block to keep, with its `id`.
